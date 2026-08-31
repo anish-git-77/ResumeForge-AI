@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ResumeFit — AI Resume Tailor</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body data-theme="light">
+
+<!-- ===== HEADER ===== -->
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="#home" class="logo" data-i18n="brand">
+      <span class="logo-mark">RF</span> ResumeFit
+    </a>
+
+    <nav class="main-nav" id="mainNav">
+      <a href="#home" data-i18n="nav_home">Home</a>
+      <a href="#tool" data-i18n="nav_tool">Tool</a>
+      <a href="#help" data-i18n="nav_help">Help</a>
+      <a href="#faq" data-i18n="nav_faq">FAQ</a>
+      <a href="#contact" data-i18n="nav_contact">Contact</a>
+    </nav>
+
+    <div class="header-actions">
+      <select id="langSelect" class="lang-select" aria-label="Language">
+        <option value="en">EN</option>
+        <option value="es">ES</option>
+        <option value="fr">FR</option>
+        <option value="hi">HI</option>
+      </select>
+
+      <button id="themeToggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle light/dark mode">
+        <svg id="iconSun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg id="iconMoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </button>
+
+      <button class="hamburger" id="hamburgerBtn" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ===== HERO / HOME ===== -->
+<section class="hero" id="home">
+  <div class="container hero-inner">
+    <h1 data-i18n="hero_title">Tailor your resume to <span class="accent">any job</span> in seconds</h1>
+    <p class="hero-sub" data-i18n="hero_sub">Upload your resume, paste the job description, and get a keyword-optimized, recruiter-ready version — instantly downloadable as PDF or Word.</p>
+    <a href="#tool" class="btn btn-primary btn-lg" data-i18n="hero_cta">Try it now ↓</a>
+  </div>
+</section>
+
+<!-- ===== MAIN TOOL ===== -->
+<main>
+<section class="tool-section" id="tool">
+  <div class="container">
+    <h2 class="section-title" data-i18n="tool_title">Resume Tailoring Tool</h2>
+
+    <div class="tool-grid">
+
+      <!-- Upload Card -->
+      <div class="card">
+        <h3 data-i18n="step1">1. Upload your resume</h3>
+        <div id="dropzone" class="dropzone">
+          <input type="file" id="resumeInput" accept=".pdf,.docx,.txt" hidden />
+          <div class="dz-icon">📄</div>
+          <p class="dz-text" data-i18n="drop_text">Drag & drop your resume here, or <span class="link-like">browse</span></p>
+          <p class="dz-hint" data-i18n="drop_hint">Supports PDF, DOCX, TXT · Max 8MB</p>
+          <div id="fileInfo" class="file-info" hidden>
+            <span id="fileName"></span>
+            <button id="removeFile" class="icon-btn small" aria-label="Remove file">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- JD Card -->
+      <div class="card">
+        <h3 data-i18n="step2">2. Paste the job description</h3>
+        <textarea id="jdInput" placeholder="Paste the full job description here..." rows="10"></textarea>
+        <div class="char-count"><span id="jdCharCount">0</span> <span data-i18n="chars_label">characters</span></div>
+      </div>
+    </div>
+
+    <div class="tool-actions">
+      <button id="tailorBtn" class="btn btn-primary btn-lg" data-i18n="tailor_btn">✨ Tailor My Resume</button>
+      <p id="formError" class="form-error" hidden></p>
+    </div>
+
+    <!-- Loading state -->
+    <div id="loadingScreen" class="loading-screen" hidden>
+      <div class="spinner"></div>
+      <p id="loadingText" data-i18n="loading_text">Analyzing job description and matching your resume...</p>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <!-- Results -->
+    <div id="resultsSection" class="results-section" hidden>
+      <h3 data-i18n="results_title">Your Tailored Resume is Ready</h3>
+
+      <div class="match-score-card">
+        <div class="score-circle" id="scoreCircle">
+          <span id="scoreValue">0%</span>
+        </div>
+        <div class="score-details">
+          <p><strong data-i18n="match_score">Keyword Match Score</strong></p>
+          <p class="job-title" id="detectedJobTitle"></p>
+          <div class="keyword-groups">
+            <div>
+              <span class="badge badge-matched" data-i18n="matched_label">Matched</span>
+              <div id="matchedKeywords" class="keyword-list"></div>
+            </div>
+            <div>
+              <span class="badge badge-missing" data-i18n="missing_label">Consider adding</span>
+              <div id="missingKeywords" class="keyword-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-card">
+        <h4 data-i18n="preview_title">Preview</h4>
+        <div id="resumePreview" class="resume-preview"></div>
+      </div>
+
+      <div class="download-actions">
+        <button id="downloadPdf" class="btn btn-outline" data-i18n="download_pdf">⬇ Download PDF</button>
+        <button id="downloadDocx" class="btn btn-outline" data-i18n="download_docx">⬇ Download Word (.docx)</button>
+        <button id="startOverBtn" class="btn btn-ghost" data-i18n="start_over">Start Over</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ABOUT ===== -->
+<section class="info-section" id="about">
+  <div class="container">
+    <h2 class="section-title" data-i18n="about_title">About Us</h2>
+    <p class="info-text" data-i18n="about_text">ResumeFit helps job seekers quickly adapt their resume to match specific job postings by analyzing keyword overlap, highlighting relevant experience, and generating a polished, ready-to-send document — all in your browser, with no data stored long-term.</p>
+  </div>
+</section>
+
+<!-- ===== HELP ===== -->
+<section class="info-section alt" id="help">
+  <div class="container">
+    <h2 class="section-title" data-i18n="help_title">Help</h2>
+    <ol class="help-steps">
+      <li data-i18n="help_1">Upload your current resume (PDF, DOCX, or TXT).</li>
+      <li data-i18n="help_2">Paste the full job description you're applying to.</li>
+      <li data-i18n="help_3">Click "Tailor My Resume" and wait a few seconds while we analyze it.</li>
+      <li data-i18n="help_4">Review your match score and preview, then download as PDF or Word.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section class="info-section" id="faq">
+  <div class="container">
+    <h2 class="section-title" data-i18n="faq_title">Frequently Asked Questions</h2>
+    <div class="faq-list">
+      <details>
+        <summary data-i18n="faq_q1">Is my resume data stored?</summary>
+        <p data-i18n="faq_a1">Uploaded files are processed in-memory and deleted from the server automatically after a short period. Generated documents are removed within an hour.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq_q2">What file formats are supported?</summary>
+        <p data-i18n="faq_a2">You can upload PDF, DOCX, or plain text resumes. Output can be downloaded as PDF or DOCX.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq_q3">How does the matching work?</summary>
+        <p data-i18n="faq_a3">We extract key skills and terms from the job description, compare them against your resume, then reorder and highlight the most relevant content while adding a tailored summary.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq_q4">Is this free to use?</summary>
+        <p data-i18n="faq_a4">Yes, this tool is free to run locally as part of this project.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTACT ===== -->
+<section class="info-section alt" id="contact">
+  <div class="container">
+    <h2 class="section-title" data-i18n="contact_title">Contact</h2>
+    <p data-i18n="contact_text">Questions or feedback? Reach out any time.</p>
+    <form class="contact-form" id="contactForm">
+      <input type="text" placeholder="Your name" required />
+      <input type="email" placeholder="Your email" required />
+      <textarea placeholder="Message" rows="4" required></textarea>
+      <button type="submit" class="btn btn-primary" data-i18n="contact_send">Send Message</button>
+    </form>
+    <p id="contactSuccess" class="form-success" hidden data-i18n="contact_success">Thanks! This is a demo form — no message was actually sent.</p>
+  </div>
+</section>
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="logo-mark">RF</span> ResumeFit
+      <p data-i18n="footer_tagline">Tailored resumes, faster interviews.</p>
+    </div>
+    <div class="footer-links">
+      <div>
+        <h4 data-i18n="footer_col1">Navigate</h4>
+        <a href="#home" data-i18n="nav_home">Home</a>
+        <a href="#about" data-i18n="footer_about">About Us</a>
+        <a href="#tool" data-i18n="footer_tools">Tools</a>
+        <a href="#faq" data-i18n="nav_faq">FAQ</a>
+      </div>
+      <div>
+        <h4 data-i18n="footer_col2">Support</h4>
+        <a href="#help" data-i18n="nav_help">Help</a>
+        <a href="#contact" data-i18n="nav_contact">Contact</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; <span id="year"></span> ResumeFit. <span data-i18n="footer_rights">All rights reserved.</span></p>
+  </div>
+</footer>
+
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
